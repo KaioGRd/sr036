@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publicar en LinkedIn · Egger Concordia</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --orange:#f14f01; --navy:#002368; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+         font-family:system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--navy); color:#fff; }
+  main { max-width:460px; width:100%; margin:0 auto; padding:28px 22px; }
+  h1 { font-size:26px; line-height:1.2; margin:0 0 10px; }
+  p { font-size:16px; line-height:1.45; margin:0 0 22px; opacity:.9; }
+  button { width:100%; border:0; border-radius:14px; background:var(--orange); color:#fff; font-size:22px; font-weight:700;
+           padding:22px 16px; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.25); }
+  .ok { display:none; margin-top:18px; background:rgba(255,255,255,.12); border-radius:12px; padding:14px; font-size:16px; line-height:1.45; }
+  .ok.show { display:block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Publicá el avance del proyecto en LinkedIn</h1>
+  <p>Tocá el botón y elegí <b>LinkedIn</b>. El texto ya va escrito.</p>
+  <button id="publicar">Publicar en LinkedIn ›</button>
+  <div class="ok" id="ok">El texto también quedó copiado. Si no aparece en LinkedIn, mantené presionado el cuadro y tocá <b>Pegar</b>.</div>
+</main>
+<script>
+const TEXTO = `Hace 3 años, en Egger Argentina · Concordia, empezamos a transformar nuestra Gestión de Activos junto a WC MAC.
+
+Desde el diagnóstico de 2023 hasta hoy:
+› 10 procesos en transformación con la metodología media luna
+› 4 procesos que entraron en operación en un solo ciclo
+› el 2º Diagnóstico de Gestión de Activos en curso, para medir cuánto evolucionamos
+
+El cambio lo construye el equipo de planta, todos los días. ¡Orgullosos del camino recorrido!
+
+#GestiónDeActivos #Mantenimiento #Confiabilidad #MejoraContinua #IndustriaArgentina #Egger #WCMAC`;
+
+const SHARE_URL = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(TEXTO);
+const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+function copiaVieja() {
+  const t = document.createElement('textarea');
+  t.value = TEXTO; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, TEXTO.length);
+  try { document.execCommand('copy'); } catch (e) {}
+  t.remove();
+}
+// Sin await: Safari pierde el gesto del usuario si esperamos antes de abrir el menú.
+function copiar() {
+  try {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(TEXTO).catch(copiaVieja);
+    else copiaVieja();
+  } catch (e) { copiaVieja(); }
+  document.getElementById('ok').classList.add('show');
+}
+
+document.getElementById('publicar').addEventListener('click', () => {
+  copiar();
+  if (esMovil && navigator.share) {
+    // Menú de compartir del celular: el app de LinkedIn recibe el texto.
+    navigator.share({ text: TEXTO }).catch(err => {
+      if (err && err.name !== 'AbortError') location.href = SHARE_URL;
+    });
+  } else {
+    // Computadora: el link de LinkedIn sí abre con el texto escrito.
+    location.href = SHARE_URL;
+  }
+});
+</script>
+</body>
+</html>
