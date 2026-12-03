@@ -15,6 +15,7 @@
   p { font-size:16px; line-height:1.45; margin:0 0 22px; opacity:.9; }
   button { width:100%; border:0; border-radius:14px; background:var(--orange); color:#fff; font-size:22px; font-weight:700;
            padding:22px 16px; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.25); }
+  button.sec { margin-top:14px; background:transparent; border:2px solid rgba(255,255,255,.6); box-shadow:none; font-size:16px; font-weight:600; padding:14px; }
   .ok { display:none; margin-top:18px; background:rgba(255,255,255,.12); border-radius:12px; padding:14px; font-size:16px; line-height:1.45; }
   .ok.show { display:block; }
 </style>
@@ -22,9 +23,10 @@
 <body>
 <main>
   <h1>Publicá el avance del proyecto en LinkedIn</h1>
-  <p>Tocá el botón y elegí <b>LinkedIn</b>. El texto ya va escrito.</p>
+  <p>Tocá el botón y elegí <b>LinkedIn</b>. La imagen y el texto ya van listos.</p>
   <button id="publicar">Publicar en LinkedIn ›</button>
-  <div class="ok" id="ok">El texto también quedó copiado. Si no aparece en LinkedIn, mantené presionado el cuadro y tocá <b>Pegar</b>.</div>
+  <div class="ok" id="ok">El texto quedó copiado. Si no aparece en LinkedIn, mantené presionado el cuadro de texto y tocá <b>Pegar</b>.</div>
+  <button id="abrir" class="sec">¿No aparece LinkedIn? Abrilo y pegá el texto</button>
 </main>
 <script>
 const TEXTO = `Hace 3 años, en Egger Argentina · Concordia, empezamos a transformar nuestra Gestión de Activos junto a WC MAC.
@@ -57,17 +59,32 @@ function copiar() {
   document.getElementById('ok').classList.add('show');
 }
 
+// La imagen se carga antes: así el menú de compartir abre en el mismo toque.
+// LinkedIn solo aparece en el menú de Android cuando se comparte una imagen.
+let archivo = null;
+fetch('post-sr036.jpg').then(r => r.blob())
+  .then(b => { archivo = new File([b], 'egger-concordia.jpg', { type: 'image/jpeg' }); })
+  .catch(() => {});
+
 document.getElementById('publicar').addEventListener('click', () => {
   copiar();
   if (esMovil && navigator.share) {
-    // Menú de compartir del celular: el app de LinkedIn recibe el texto.
-    navigator.share({ text: TEXTO }).catch(err => {
+    const datos = (archivo && navigator.canShare && navigator.canShare({ files: [archivo], text: TEXTO }))
+      ? { files: [archivo], text: TEXTO }
+      : { text: TEXTO };
+    navigator.share(datos).catch(err => {
       if (err && err.name !== 'AbortError') location.href = SHARE_URL;
     });
   } else {
     // Computadora: el link de LinkedIn sí abre con el texto escrito.
     location.href = SHARE_URL;
   }
+});
+
+// Respaldo: copia el texto y abre LinkedIn (en el celular abre el app; ahí se pega).
+document.getElementById('abrir').addEventListener('click', () => {
+  copiar();
+  setTimeout(() => { location.href = SHARE_URL; }, 150);
 });
 </script>
 </body>
